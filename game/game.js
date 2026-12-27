@@ -78,14 +78,17 @@ out[0]=r*r*n; out[1]=g*g*n; out[2]=b*b*n;
 
 /* ---- renderer / scene ---- */
 const renderer = new T.WebGLRenderer({canvas:$('gl'),antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
+const initialViewport=renderer.domElement.getBoundingClientRect();
+const pixelRatio=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1200000/Math.max(1,initialViewport.width*initialViewport.height)));
+renderer.setPixelRatio(pixelRatio);
 renderer.outputEncoding = T.sRGBEncoding;
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = false; renderer.shadowMap.type = T.PCFSoftShadowMap;
 const scene = new T.Scene();
 scene.background = new T.Color(0x87c5e8);
 scene.fog = new T.Fog(0xe5e4c7, 90, 280);
-const camera = new T.PerspectiveCamera(55, 1.6, 0.1, 600);
+const CAMERA_FOV=57;
+const camera = new T.PerspectiveCamera(CAMERA_FOV, 1.6, 0.1, 600);
 const hemi = new T.HemisphereLight(0xc4e6ed, 0x766341, 0.75); scene.add(hemi);
 const sun = new T.DirectionalLight(0xffdfad, 1.8);
 sun.castShadow = false; sun.shadow.mapSize.set(1024,1024);
@@ -93,9 +96,21 @@ Object.assign(sun.shadow.camera,{left:-46,right:46,top:46,bottom:-46,near:1,far:
 sun.shadow.bias=-0.0004; scene.add(sun, sun.target);
 const fillLight=new T.DirectionalLight(0xa8cddd,.55);scene.add(fillLight,fillLight.target);
 const moonLight = new T.DirectionalLight(0x8fb4ff, 0); scene.add(moonLight);
-function resize(){ renderer.setSize(innerWidth,innerHeight,false);
-camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
-addEventListener('resize',resize); resize();
+let resizeFrame=0,renderWidth=0,renderHeight=0;
+function resize(){
+ resizeFrame=0;
+ const rect=renderer.domElement.getBoundingClientRect();
+ const w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));
+ if(w===renderWidth&&h===renderHeight)return;
+ renderWidth=w;renderHeight=h;
+ renderer.setSize(w,h,false);
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+function scheduleResize(){if(!resizeFrame)resizeFrame=requestAnimationFrame(resize);}
+addEventListener('resize',scheduleResize);
+addEventListener('orientationchange',scheduleResize);
+if(window.visualViewport)visualViewport.addEventListener('resize',scheduleResize);
+resize();
 
 function surfaceTexture(kind){
  const c=document.createElement('canvas'),random=rng(kind==='road'?813:619);
@@ -1562,15 +1577,13 @@ function updateCamera(dt,snap=false){
  camYaw=snap?camYawTarget:angle(camYaw,camYawTarget,16,dt);
  camPitch=snap?camPitchTarget:damp(camPitch,camPitchTarget,14,dt);
  camDist=snap?camDistTarget:damp(camDist,camDistTarget,8,dt);
- const fov=shotHeld?56:57+clamp(S.speed/14,0,1)*4;
+ const fov=CAMERA_FOV;
  const shoulder=S.mode==='foot'?(shotHeld?camDist*Math.tan(fov*Math.PI/360)*camera.aspect/3:1.05):0;
  look.set(S.x-Math.cos(camYaw)*shoulder,S.y+(shotHeld?4.1:2.9),S.z+Math.sin(camYaw)*shoulder);focus.lerp(look,k);
  const horizontal=Math.cos(camPitch)*camDist;
  const x=focus.x-Math.sin(camYaw)*horizontal,z=focus.z-Math.cos(camYaw)*horizontal;
  const y=Math.max(focus.y+Math.sin(camPitch)*camDist,heightAt(x,z)+1.8);
  camera.position.set(x,y,z);camera.lookAt(focus);camera.updateMatrixWorld();
- const next=snap?fov:damp(camera.fov,fov,4,dt);
- if(Math.abs(next-camera.fov)>.015){camera.fov=next;camera.updateProjectionMatrix();}
 }
 function respawn(){
  const safe=sm8SafePoint(checkpoint.x,checkpoint.z)||
@@ -1754,22 +1767,8 @@ function sm2SimulateFrame(dt){
 const smPerfShot=new URLSearchParams(location.search).has('shot');
 const frameTimes=new Float32Array(smPerfShot?180:30);
 let sampleCount=0,sampleHead=0,frameSum=0,lastTime=0,accumulator=0,frameCount=0;
-let qualityTime=0,fastTime=0,pixelRatio=1,shotFrames=0;
+let shotFrames=0;
 const FIXED=1/60;
-function maxRatio(){
- if(smPerfShot)
-  return Math.max(.65,Math.min(devicePixelRatio||1,1.35,Math.sqrt(1600000/(innerWidth*innerHeight))));
- return Math.min(devicePixelRatio||1,1,
-  Math.sqrt(900000/Math.max(1,innerWidth*innerHeight)));
-}
-function smPerfMinRatio(){
- return smPerfShot ? .65 : Math.min(.45,maxRatio());
-}
-function setRatio(v){
- pixelRatio=clamp(v,smPerfMinRatio(),maxRatio());renderer.setPixelRatio(pixelRatio);resize();
-}
-setRatio(Math.min(1,maxRatio()));
-addEventListener('resize',()=>setRatio(Math.min(pixelRatio,maxRatio())));
 function recordFrame(ms){
  if(sampleCount===frameTimes.length)frameSum-=frameTimes[sampleHead];else sampleCount++;
  frameTimes[sampleHead]=ms;frameSum+=ms;sampleHead=(sampleHead+1)%frameTimes.length;
@@ -1786,15 +1785,6 @@ function frame(now){
   while(accumulator>=FIXED&&steps++<15){simulate(FIXED);accumulator-=FIXED;}
  }else accumulator=0;
  musicTick(now);render();frameCount++;
- qualityTime+=dt;
- if(!shotHeld&&qualityTime>=(smPerfShot?2:.75)&&sampleCount>(smPerfShot?45:5)){
-  const fps=fpsValue();
-  const floor=smPerfShot ? .66 : smPerfMinRatio()+.01;
-  if(fps<49&&pixelRatio>floor){setRatio(pixelRatio-(smPerfShot?.10:.15));fastTime=0;}
-  else if(fps>57){fastTime+=qualityTime;if(fastTime>=8){setRatio(pixelRatio+.05);fastTime=0;}}
-  else fastTime=0;
-  qualityTime=0;
- }
  if(shotHeld&&++shotFrames>=8)window.__SHOT_DONE=true;
  requestAnimationFrame(frame);
 }
@@ -1855,7 +1845,7 @@ const API={
  get navigation(){return {reachable:routeReachable,errors:navigationErrors.slice()};},
  pause(){if(sm8Tut.active)return snapshot();paused=true;accumulator=0;resetInput();return snapshot();},
  resume(){if(sm8Tut.active)return snapshot();releaseShot();paused=false;window.__SHOT_DONE=false;document.body.classList.remove('shot');$('shotlabel').hidden=true;
-  toggleMap(false);lastTime=0;accumulator=0;qualityTime=0;resetInput();return snapshot();},
+  toggleMap(false);lastTime=0;accumulator=0;resetInput();return snapshot();},
  input(right=0,forward=0,run=false){
   if(sm8Tut.active)return snapshot();
   control.right=clamp(Number(right)||0,-1,1);control.forward=clamp(Number(forward)||0,-1,1);
@@ -1910,7 +1900,7 @@ function releaseShot(){
   Object.assign(w,{x,z,y,heading});w.o.position.set(x,y,z);
   w.o.rotation.set(0,heading,0);w.o.visible=visible;shotRestore=null;
  }
- shotHeld=false;window.__SHOT_DONE=false;lastTime=0;accumulator=0;qualityTime=0;
+ shotHeld=false;window.__SHOT_DONE=false;lastTime=0;accumulator=0;
  document.body.classList.remove('shot');$('shotlabel').hidden=true;
 }
 if(shot){
@@ -1928,7 +1918,7 @@ if(shot){
  S.x=p[0];S.z=p[1];S.y=groundY(S.x,S.z);camYawTarget=p[2];camPitchTarget=p[3];
  camDistTarget=p[4];S.time=.65;S.quest=p[6];
  S.heading=camYawTarget+Math.PI-.35;
- checkpoint.x=S.x;checkpoint.z=S.z;setRatio(maxRatio());
+ checkpoint.x=S.x;checkpoint.z=S.z;
  addEventListener('keydown',releaseShot,{capture:true});
  addEventListener('pointerdown',releaseShot,{capture:true});
  addEventListener('wheel',releaseShot,{passive:true});

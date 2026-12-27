@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>SALTMARA — Carry the Moonseed Home</title>
 <script>
 if(new URLSearchParams(location.search).has('shot'))
@@ -8,7 +8,7 @@ if(new URLSearchParams(location.search).has('shot'))
 </script>
 <style>
 html,body{margin:0;padding:0;overflow:hidden;background:#87c5e8;font-family:Georgia,'Times New Roman',serif;-webkit-user-select:none;user-select:none}
-canvas#gl{display:block;position:fixed;inset:0}
+canvas#gl{display:block;position:fixed;inset:0;width:100vw;height:100vh;width:100dvw;height:100dvh}
 .hud{position:fixed;z-index:5;color:#fff8e7;text-shadow:0 2px 6px rgba(20,40,40,.75);pointer-events:none}
 #title{top:14px;left:18px;font-size:30px;letter-spacing:4px;font-weight:bold}
 #title small{display:block;font-size:13px;letter-spacing:2px;font-weight:normal;opacity:.92}
@@ -296,6 +296,11 @@ html,body{background:#153b4d}
  #minimap{top:60px!important;width:72px!important;height:72px!important}
  #maptoggle,#sm8help{top:140px!important;height:28px;min-height:28px}
 }
+
+/* Layar stabil full + safe area HP */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px)}
+.hud,#minimap,#stick,.tbtn,#maptoggle,#sm8help{margin-top:var(--safe-top);margin-right:var(--safe-right);margin-bottom:var(--safe-bottom);margin-left:var(--safe-left)}
+#quest{max-width:calc(100vw - 58px - var(--safe-left) - var(--safe-right));max-width:calc(100dvw - 58px - var(--safe-left) - var(--safe-right))}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div class="hud" id="title">SALTMARA<small>CARRY THE MOONSEED HOME</small></div>
