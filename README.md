@@ -1,52 +1,68 @@
-# SALTMARA — Carry the Moonseed Home
+# SALTMARA — Bawa Pulang Moonseed
 
-An original open-world courier game in the browser: one island with
-six biomes (meadow, rice terraces, ash fields, beach, pine forest,
-reef shallows), twelve named landmarks, and a seven-stop delivery
-road that crosses terraces, ash fields and open sea.
+Game open world di browser. Kamu kurir di pulau Saltmara. Kabut menghapus ingatan warga. Bawa Moonseed, biji terakhir yang menyimpan ingatan, keliling pulau sampai mercusuar berbunyi lagi.
 
-You are the courier of Saltmara. Carry the glowing Moonseed from
-Port Luma to Market Town, up the Sari Terraces, to the Shrine of
-Rain, Windmill Hill, the Star Observatory and the Lighthouse of
-Bells — then home again for festival night.
+![Mercusuar Saltmara](screenshots/1-lighthouse-vista.jpg)
 
-Built in Three.js with procedural 3D models: an athletic courier
-with scarf, goggles, backpack and lantern; Tomas the shrine keeper;
-Pip and his kite; storm wisps that stand and hunt on clawed feet;
-an ox-cart and a sailboat. Every asset, sound and name is original
-and generated in code — no network, no external files.
+## Cerita
 
-## Play
+Kamu pulang ke Saltmara. Warga mulai lupa alamat rumahnya sendiri. Pip menjaga alamat warga di bukunya. Tomas, penjaga kuil, menyembunyikan penyesalan lama. Wisp yang mengejarmu ternyata gema pelaut yang takut dilupakan.
 
-Open `game/index.html` in a desktop browser (no build step, no
-network), or serve the folder with any static server.
+Antar Moonseed ke 7 tempat: kota pasar, teras sawah, kuil hujan, bukit kincir, observatorium bintang, mercusuar, lalu pulang untuk malam festival.
 
-- **WASD / arrows** — move · **Shift** — run · **Space** — jump
-- **Drag mouse** — camera · **wheel** — zoom · **click / F** — lantern swing
-- **E** — talk, ride the ox-cart, sail the boat, deliver the Moonseed
-- **M** — island map · **N** — sound on/off
-- Touch: left stick to move, E / Jump / Lamp buttons
+![Teras sawah Sari](screenshots/2-sari-terraces.jpg)
 
-Three ways to cross the world: on foot, by ox-cart on the roads,
-and by sailboat around the reef. Collect 24 beach shells and road
-coins, light 8 festival lanterns, dodge or repel the storm wisps,
-heal in the hot spring east of the shrine, and watch the day turn
-to festival night.
+## Cara main
 
-## Inside
+- **WASD / panah** — jalan
+- **Shift / tombol Lari** — lari
+- **Space** — lompat
+- **Geser mouse** — kamera
+- **E** — bicara, naik gerobak, naik perahu, antar Moonseed
+- **F** — lentera
+- **M** — peta pulau
+- **N** — suara nyala/mati
 
-- `game/index.html` — page shell and HUD
-- `game/three.min.js` — Three.js r128 (vendored, local)
-- `game/scene.js` — procedural 3D models and character animation
-- `game/game.js` — island, quests, vehicles, wisps, map, audio
-- `screenshots/` — four real renders (`?shot=1..4`)
-- `main.ts` — make.fun entrypoint writing `game/`, `screenshots/`
-  and `dossier.json` to `/output`
+Pemain baru dapat panduan 5 langkah. Tombol **?** membuka panduan lagi.
 
-MIT — see `LICENSE`.
+Panel quest selalu menunjukkan tujuan, arah panah, dan jarak. Ikuti saja.
 
-V2 adds a modern island map with circular rotating minimap, gradient
-sky with golden-hour transitions, drifting clouds and birds, animated
-sea with foam, swaying grass, fences and road lamps, particles for
-dust, splashes and celebrations, camera shake/FOV/bob, phone
-vibration, footsteps and ambient wind/water sound.
+![Peta pulau Saltmara](screenshots/3-island-map.jpg)
+
+## Isi dunia
+
+- 6 daerah: padang rumput, teras sawah, ladang abu, pantai, hutan pinus, karang laut
+- 12 landmark bernama
+- 3 cara keliling: jalan kaki, gerobak sapi, perahu layar
+- Wisp musuh, kerang dan koin untuk dikumpulkan, lentera festival untuk dinyalakan
+- Siang berubah jadi malam festival
+- Progres tersimpan otomatis di browser
+
+![Malam festival](screenshots/4-festival-night.jpg)
+
+## Teknologi
+
+- Three.js, model 3D dibuat dari kode
+- HTML, CSS, JavaScript biasa, tanpa build
+- Suara dari WebAudio, tanpa file musik
+- Jalan offline, tanpa internet, tanpa file dari luar
+
+## Jalankan offline
+
+Buka `game/index.html` di browser desktop. Selesai, langsung main.
+
+Atau jalankan server statis dari folder ini, lalu buka alamatnya di browser.
+
+Main online: https://saltmara-game.vercel.app
+
+## Struktur
+
+- `game/index.html` — halaman dan HUD
+- `game/game.js` — pulau, quest, kendaraan, wisp, peta, suara
+- `game/scene.js` — model 3D dan animasi karakter
+- `game/three.min.js` — Three.js lokal
+- `screenshots/` — screenshot asli game
+- `main.ts` — entrypoint make.fun
+- `vendor/makefun-game.ts` — kit make.fun
+
+Lisensi MIT, lihat `LICENSE`.
