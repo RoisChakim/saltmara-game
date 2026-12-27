@@ -301,6 +301,12 @@ html,body{background:#153b4d}
 :root{--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px)}
 .hud,#minimap,#stick,.tbtn,#maptoggle,#sm8help{margin-top:var(--safe-top);margin-right:var(--safe-right);margin-bottom:var(--safe-bottom);margin-left:var(--safe-left)}
 #quest{max-width:calc(100vw - 58px - var(--safe-left) - var(--safe-right));max-width:calc(100dvw - 58px - var(--safe-left) - var(--safe-right))}
+/* Tombol layar selalu tampil: klik mouse laptop + sentuh HP */
+#touch{display:block}
+#stick{display:none}
+.touching #stick{display:block}
+.tbtn{cursor:pointer;z-index:7;-webkit-tap-highlight-color:transparent}
+.tbtn:active,.tbtn.active{background:#ffd36e;color:#153c45;box-shadow:0 0 16px #ffd36e66;transform:scale(.96)}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div class="hud" id="title">SALTMARA<small>CARRY THE MOONSEED HOME</small></div>
@@ -314,7 +320,7 @@ html,body{background:#153b4d}
 <div class="hud" id="toast"></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="dialog"><b></b><div></div></div>
-<div class="hud" id="help">WASD / panah bergerak · Shift / tahan Lari untuk lari · Space lompat · geser kamera<br>E aksi · F lentera · M peta · N suara</div>
+<div class="hud" id="help">WASD / panah bergerak · Shift / klik Lari untuk lari · Space lompat · geser kamera<br>E aksi · F lentera · M peta · N suara</div>
 
 <button id="sm8help" type="button" aria-label="Buka panduan bermain">? Bantuan</button>
 <div id="sm8tutorial" hidden role="dialog" aria-modal="true"
@@ -339,7 +345,7 @@ html,body{background:#153b4d}
 <canvas id="minimap" width="196" height="196"></canvas>
 <button id="maptoggle" aria-label="Buka peta" title="Peta (M)">⌖ Peta</button><div id="bigmap"><button id="mapclose" aria-label="Tutup peta">Tutup · Esc</button><canvas id="bigmapc" width="920" height="670"></canvas></div>
 <div id="touch"><div id="stick"><div id="nub"></div></div>
-<button class="tbtn" id="btnE">Aksi</button><button class="tbtn" id="btnJ">Lompat</button><button class="tbtn" id="btnF">Lentera</button><button class="tbtn" id="btnRun" aria-pressed="false" title="Tahan untuk lari">Lari</button></div>
+<button class="tbtn" id="btnE" type="button" title="Aksi (E)">Aksi</button><button class="tbtn" id="btnJ" type="button" title="Lompat (Space)">Lompat</button><button class="tbtn" id="btnF" type="button" title="Lentera (F)">Lentera</button><button class="tbtn" id="btnRun" type="button" aria-pressed="false" title="Klik untuk lari / berhenti lari">Lari</button></div>
 <div id="win"><h1>Moonseed Mekar!</h1><p id="wintext"></p><button id="continue">Jelajahi pulau</button><button onclick="try{localStorage.removeItem('saltmara.progress.r2')}catch(_){}location.reload()">Mulai lagi</button></div>
 <script>window.onerror=function(m,s,l){var d=document.createElement("div");d.style.cssText="position:fixed;top:40%;left:5%;z-index:99;background:#900;color:#fff;padding:16px;font-size:20px";d.textContent=m+" line "+l;document.body.appendChild(d);};</script>
 <script src="three.min.js"></script>

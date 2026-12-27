@@ -1428,8 +1428,18 @@ function landExit(){
  return false;
 }
 function interact(){
- if(paused||bigMap||actionCool>0)return false;
- const n=nearestInteract();if(!n)return false;
+ const dlg=$('dialog');
+ if(dlg&&dlg.dataset.sm10Open==='1'&&dlg.style.display!=='none'){
+  dlg.dataset.sm10Open='0';dlg.style.display='none';S.dialog=0;return true;
+ }
+ if(bigMap){toggleMap(false);return true;}
+ if(paused||actionCool>0)return false;
+ const n=nearestInteract();
+ if(!n){
+  const t=questTarget();
+  toast(t?'Dekati '+t.name+' dulu, lalu tekan Aksi':'Dekati orang / kendaraan dulu, lalu tekan Aksi');
+  return false;
+ }
  actionCool=.38;
  if(n===1)return deliverQuest();
  if(n===7)return polish.read();
@@ -1514,27 +1524,31 @@ if(touch){
  stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
  stick.addEventListener('lostpointercapture',endStick);
 }
-const runButton=$('btnRun');let runPointer=null;
-function endRun(e){
- if(e&&e.pointerId!==runPointer)return;
- const id=runPointer;runPointer=null;keys.TouchRun=false;
- runButton.classList.remove('active');runButton.setAttribute('aria-pressed','false');
- if(id!==null&&runButton.hasPointerCapture(id))runButton.releasePointerCapture(id);
+const runButton=$('btnRun');
+function setRun(on){
+ keys.TouchRun=!!on;
+ runButton.classList.toggle('active',!!on);
+ runButton.setAttribute('aria-pressed',on?'true':'false');
 }
+function endRun(){setRun(false);}
+/* Klik/sentuh Lari = nyala/mati seperti Shift, tidak perlu ditahan. */
 runButton.addEventListener('pointerdown',e=>{
- if(runPointer!==null||bigMap||(e.pointerType==='mouse'&&e.button!==0))return;
- e.preventDefault();runPointer=e.pointerId;keys.TouchRun=true;runButton.setPointerCapture(e.pointerId);
- runButton.classList.add('active');runButton.setAttribute('aria-pressed','true');startAudio();
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ e.preventDefault();e.stopPropagation();startAudio();
+ setRun(!keys.TouchRun);
+ toast(keys.TouchRun?'Lari nyala · klik Lari lagi untuk berhenti':'Lari mati');
 });
-runButton.addEventListener('pointermove',e=>{
- if(e.pointerId!==runPointer)return;
- const b=runButton.getBoundingClientRect();
- if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)endRun(e);
-});
-for(const name of ['pointerup','pointercancel','pointerleave','lostpointercapture'])runButton.addEventListener(name,endRun);
-$('btnE').addEventListener('click',()=>{startAudio();interact();});
-$('btnJ').addEventListener('click',()=>{startAudio();jump();});
-$('btnF').addEventListener('click',()=>{startAudio();swingLantern();});
+/* pointerdown langsung jalan untuk mouse + sentuh, tidak menunggu click. */
+function pressButton(id,fn){
+ const b=$(id);
+ b.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();e.stopPropagation();startAudio();fn();
+ });
+}
+pressButton('btnE',interact);
+pressButton('btnJ',jump);
+pressButton('btnF',swingLantern);
 $('maptoggle').addEventListener('click',()=>toggleMap());
 $('mapclose').addEventListener('click',()=>toggleMap(false));
 $('minimap').addEventListener('click',()=>toggleMap(true));
